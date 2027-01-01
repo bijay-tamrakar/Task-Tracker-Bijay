@@ -9,11 +9,17 @@ public class BugTask : WorkItem
         Priority priority, Severity severity)
         : base(id, projectId, title, assignee, deadline, priority)
     {
-        Severity = Guard.DefinedOption(severity, "Severity");
+        ChangeSeverity(severity);
     }
 
     /// <summary>How much damage the bug causes.</summary>
     public Severity Severity { get; private set; }
+
+    /// <summary>Sets a new severity after checking it is a real option.</summary>
+    public void ChangeSeverity(Severity severity)
+    {
+        Severity = Guard.DefinedOption(severity, "Severity");
+    }
 
     /// <inheritdoc />
     /// <remarks>A bug adds points for severity, because worse damage needs a faster fix.</remarks>

@@ -5,9 +5,18 @@ This project was built with help from Claude Code, an AI coding assistant.
 ## Feature 1: Setup and models
 
 **Written by AI:** the solution and project setup, all the model and exception classes
-(except the body of `IsOverdue`), the unit tests, the README and this file.
+including `IsOverdue`, the unit tests, the README and this file.
 
 **Decided by me:** a `Done` task can be reopened, but only to `InProgress`. The AI offered
 two options and recommended this one.
 
-**Written by me:** nothing yet. `WorkItem.IsOverdue` is left for me to write.
+`WorkItem.IsOverdue` was first left for me to write. I then asked the AI to finish it, so the AI
+wrote it.
+
+## Feature 3: JSON saving
+
+**Written by AI:** the repository classes, the model changes that saving needs, and the tests.
+
+## Feature 6: Searching
+
+**Written by AI:** the search code.

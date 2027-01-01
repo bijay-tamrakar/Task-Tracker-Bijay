@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using TaskTracker.Core.Exceptions;
 
 namespace TaskTracker.Core.Models;
@@ -6,12 +7,20 @@ namespace TaskTracker.Core.Models;
 /// The data and rules shared by every kind of task.
 /// It is abstract because a task must always be a specific kind, such as a bug or a feature.
 /// </summary>
-public abstract class WorkItem
+/// <remarks>The JsonDerivedType lines store the kind in the file, so loading rebuilds the right class.</remarks>
+[JsonDerivedType(typeof(BugTask), "bug")]
+[JsonDerivedType(typeof(FeatureTask), "feature")]
+public abstract class WorkItem : IEntity
 {
+    /// <summary>A deadline this many days away, or fewer, counts as due soon.</summary>
+    public const int DueSoonDays = 7;
+
     private const int PointsPerPriorityLevel = 10;
     private const int OverduePoints = 50;
     private const int DueVerySoonPoints = 30;
     private const int DueThisWeekPoints = 15;
+
+    private List<int> _blockerIds = [];
 
     protected WorkItem(int id, int projectId, string title, string assignee, DateOnly deadline, Priority priority)
     {
@@ -39,7 +48,17 @@ public abstract class WorkItem
     public Priority Priority { get; private set; }
 
     /// <summary>The current stage. Only <see cref="ChangeStatus"/> can change it.</summary>
+    /// <remarks>JsonInclude lets the JSON loader use the private setter.</remarks>
+    [JsonInclude]
     public WorkStatus Status { get; private set; }
+
+    /// <summary>The IDs of the tasks that must be done before this one can start.</summary>
+    [JsonInclude]
+    public IReadOnlyList<int> BlockerIds
+    {
+        get => _blockerIds.AsReadOnly();
+        private set => _blockerIds = value?.ToList() ?? [];
+    }
 
     /// <summary>Scores how urgent the item is. Each kind of task has its own formula.</summary>
     /// <param name="today">The date to measure the deadline against.</param>
@@ -50,8 +69,29 @@ public abstract class WorkItem
     /// <param name="today">The date to compare the deadline with.</param>
     public bool IsOverdue(DateOnly today)
     {
-        // TODO (student): return true when Deadline is before today AND Status is not Done.
-        throw new NotImplementedException("IsOverdue has not been written yet.");
+        return Deadline < today && Status != WorkStatus.Done;
+    }
+
+    /// <summary>Says whether the item is unfinished and due between today and seven days from now.</summary>
+    /// <param name="today">The date to compare the deadline with.</param>
+    public bool IsDueSoon(DateOnly today)
+    {
+        int daysLeft = Deadline.DayNumber - today.DayNumber;
+        return daysLeft >= 0 && daysLeft <= DueSoonDays && Status != WorkStatus.Done;
+    }
+
+    /// <summary>Replaces the details that every kind of task has.</summary>
+    public void UpdateDetails(string title, string assignee, DateOnly deadline, Priority priority)
+    {
+        // Check everything first, so a bad value cannot leave the item half changed.
+        string newTitle = Guard.RequiredText(title, "Title");
+        string newAssignee = Guard.RequiredText(assignee, "Assignee");
+        Priority newPriority = Guard.DefinedOption(priority, "Priority");
+
+        Title = newTitle;
+        Assignee = newAssignee;
+        Deadline = deadline;
+        Priority = newPriority;
     }
 
     /// <summary>Says whether the item is allowed to move to the given status.</summary>
@@ -80,6 +120,34 @@ public abstract class WorkItem
         Status = newStatus;
     }
 
+    /// <summary>Records that another task must be done before this one.</summary>
+    public void AddBlocker(int blockerId)
+    {
+        if (_blockerIds.Contains(blockerId))
+        {
+            throw new ValidationException($"Task {blockerId} already blocks task {Id}.");
+        }
+
+        _blockerIds.Add(blockerId);
+    }
+
+    /// <summary>Removes a link made by <see cref="AddBlocker"/>.</summary>
+    public void RemoveBlocker(int blockerId)
+    {
+        if (!_blockerIds.Remove(blockerId))
+        {
+            throw new ValidationException($"Task {blockerId} does not block task {Id}.");
+        }
+    }
+
+    /// <summary>Makes an independent copy, so a change can be prepared without touching the original.</summary>
+    public WorkItem Clone()
+    {
+        WorkItem copy = (WorkItem)MemberwiseClone();
+        copy._blockerIds = [.. _blockerIds]; // otherwise both objects would share one list
+        return copy;
+    }
+
     /// <summary>The part of the urgency score that all kinds of task share.</summary>
     protected int CalculateBaseUrgency(DateOnly today)
     {
@@ -90,7 +158,7 @@ public abstract class WorkItem
         {
             < 0 => OverduePoints,
             <= 2 => DueVerySoonPoints,
-            <= 7 => DueThisWeekPoints,
+            <= DueSoonDays => DueThisWeekPoints,
             _ => 0
         };
 

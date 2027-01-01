@@ -4,12 +4,12 @@ A C# console application for tracking projects and their tasks, written for CET2
 
 ## Progress
 
-- [ ] 1. Setup and models (`IsOverdue` still to be written)
+- [x] 1. Setup and models
 - [ ] 2. Create, view, edit and delete
-- [ ] 3. JSON saving
+- [x] 3. JSON saving
 - [ ] 4. Logging (Observer)
 - [ ] 5. Sorting (Strategy)
-- [ ] 6. Searching
+- [x] 6. Searching
 - [ ] 7. CSV report
 - [ ] 8. Undo (Command)
 - [ ] 9. Task dependencies

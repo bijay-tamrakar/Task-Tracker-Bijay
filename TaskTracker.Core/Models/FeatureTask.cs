@@ -15,6 +15,15 @@ public class FeatureTask : WorkItem
         Priority priority, int effortPoints)
         : base(id, projectId, title, assignee, deadline, priority)
     {
+        ChangeEffort(effortPoints);
+    }
+
+    /// <summary>An estimate of how much work the feature needs.</summary>
+    public int EffortPoints { get; private set; }
+
+    /// <summary>Sets a new effort estimate after checking it is in range.</summary>
+    public void ChangeEffort(int effortPoints)
+    {
         if (effortPoints < MinEffortPoints || effortPoints > MaxEffortPoints)
         {
             throw new ValidationException(
@@ -23,9 +32,6 @@ public class FeatureTask : WorkItem
 
         EffortPoints = effortPoints;
     }
-
-    /// <summary>An estimate of how much work the feature needs.</summary>
-    public int EffortPoints { get; private set; }
 
     /// <inheritdoc />
     /// <remarks>A feature adds its effort, because bigger work must be started earlier.</remarks>
