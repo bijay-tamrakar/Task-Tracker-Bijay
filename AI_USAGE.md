@@ -24,3 +24,8 @@ wrote it.
 ## Feature 4: Logging (Observer)
 
 **Written by AI:** the events, the notifier, the file logger, the critical bug alert and the tests.
+
+## Feature 5: Sorting (Strategy)
+
+**Written by AI:** the merge sort, the sort strategies, the comparison with `List.Sort`, the task
+factory and ID generator, and the tests for sorting and searching.

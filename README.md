@@ -8,7 +8,7 @@ A C# console application for tracking projects and their tasks, written for CET2
 - [ ] 2. Create, view, edit and delete
 - [x] 3. JSON saving
 - [x] 4. Logging (Observer)
-- [ ] 5. Sorting (Strategy)
+- [x] 5. Sorting (Strategy)
 - [x] 6. Searching
 - [ ] 7. CSV report
 - [ ] 8. Undo (Command)
