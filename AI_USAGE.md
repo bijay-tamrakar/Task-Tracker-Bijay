@@ -29,3 +29,7 @@ wrote it.
 
 **Written by AI:** the merge sort, the sort strategies, the comparison with `List.Sort`, the task
 factory and ID generator, and the tests for sorting and searching.
+
+## Feature 7: CSV report
+
+**Written by AI:** the report code and the tests.

@@ -10,7 +10,7 @@ A C# console application for tracking projects and their tasks, written for CET2
 - [x] 4. Logging (Observer)
 - [x] 5. Sorting (Strategy)
 - [x] 6. Searching
-- [ ] 7. CSV report
+- [x] 7. CSV report
 - [ ] 8. Undo (Command)
 - [ ] 9. Task dependencies
 - [ ] 10. Final review
