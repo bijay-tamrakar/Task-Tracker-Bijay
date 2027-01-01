@@ -20,3 +20,7 @@ wrote it.
 ## Feature 6: Searching
 
 **Written by AI:** the search code.
+
+## Feature 4: Logging (Observer)
+
+**Written by AI:** the events, the notifier, the file logger, the critical bug alert and the tests.
